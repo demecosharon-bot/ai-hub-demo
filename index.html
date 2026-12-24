@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f2">
+<title>AI HUB — Demo</title>
+<style>
+:root{
+ --bg:#f5f5f2;--panel:#ffffff;--panel2:#eeefec;--text:#202321;--muted:#777d79;
+ --line:#e1e4df;--accent:#566f91;--accent2:#dce6f1;--shadow:0 12px 32px rgba(30,40,35,.07);
+ --radius:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:.2s}
+body.dark{--bg:#151817;--panel:#202523;--panel2:#292f2c;--text:#f2f4f1;--muted:#a3aaa5;--line:#363e39;--accent:#a9c2e2;--accent2:#303e4d;--shadow:0 12px 32px rgba(0,0,0,.22)}
+body[data-style="blend"]{--accent:#6376a8;--accent2:#e8eaf5}
+body[data-style="editorial"]{--accent:#a65e42;--accent2:#f3e5dc}
+body.dark[data-style="editorial"]{--accent:#e0a58b;--accent2:#49332b}
+body[data-style="blend"] .brandmark{background:linear-gradient(135deg,#4285f4 0 34%,#b5a0e5 34% 67%,#d4a47b 67%);color:white}
+body[data-style="studio"]{--accent:#527c70;--accent2:#deebe5}
+body.dark[data-style="studio"]{--accent:#9bc8b6;--accent2:#2b4038}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 18px 12px}
+.top{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.5px;font-size:19px}
+.brandmark{width:30px;height:30px;border-radius:10px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-size:15px;font-weight:800}
+.actions{display:flex;gap:8px}
+button,select{font:inherit}
+.iconbtn,.ghost{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:13px;padding:9px 12px;cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:24px 16px 110px}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(29px,7vw,42px);line-height:1.08;letter-spacing:-1.5px;margin:9px 0}
+.lead{color:var(--muted);margin:0 0 22px;max-width:540px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);margin:14px 0}
+.modehead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 12px;border-radius:999px;cursor:pointer}
+.pill.active{background:var(--accent2);border-color:var(--accent);color:var(--text);font-weight:650}
+.providers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.provider{border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:13px 10px;text-align:left;cursor:pointer;color:var(--text)}
+.provider.selected{outline:2px solid var(--accent);background:var(--accent2)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.openai{background:#269b79}.claude{background:#bd7753}.gemini{background:#6389d8}
+.provider small{display:block;color:var(--muted);margin-top:5px}
+textarea{width:100%;min-height:104px;resize:vertical;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--text);padding:14px;font:inherit;outline:none}
+textarea:focus{border-color:var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.primary{border:0;border-radius:15px;background:var(--text);color:var(--bg);padding:13px 17px;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:11px 14px;cursor:pointer}
+.hint{font-size:12px;color:var(--muted)}
+.result{margin-top:15px}
+.answer{border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0;background:var(--panel)}
+.answer h3{margin:0 0 8px;font-size:15px}
+.answer p{margin:0;color:var(--muted)}
+.tag{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:8;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+.navinner{max-width:600px;margin:auto;display:flex;justify-content:space-around}
+.navitem{border:0;background:none;color:var(--muted);font-size:11px;padding:7px 10px;cursor:pointer}
+.navitem b{display:block;font-size:18px;font-weight:500;margin-bottom:2px}
+.navitem.active{color:var(--text);font-weight:700}
+.section{display:none}.section.active{display:block}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:12px}
+.stylegrid{display:grid;grid-template-columns:1fr;gap:10px}
+.styleoption{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:14px;border-radius:16px;text-align:left;cursor:pointer}
+.styleoption.active{border:2px solid var(--accent)}
+.swatches{display:flex;gap:5px;margin-top:9px}.swatches i{width:22px;height:22px;border-radius:7px;display:block}
+.notice{background:var(--accent2);border-radius:14px;padding:12px;font-size:12px;color:var(--text)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+@media(min-width:620px){.stylegrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body data-style="blend">
+<header><div class="top">
+ <div class="brand"><div class="brandmark">A</div>AI HUB <span class="hint">DEMO</span></div>
+ <div class="actions"><button class="iconbtn" id="themeBtn" aria-label="Cambia tema">☾</button><button class="iconbtn" id="settingsBtn">⚙</button></div>
+</div></header>
+<main>
+<section id="home" class="section active">
+ <div class="eyebrow">Uno spazio, più prospettive</div>
+ <h1>Buongiorno.<br>Da dove iniziamo?</h1>
+ <p class="lead">Scegli un modello oppure mettili a confronto. La decisione finale resta tua.</p>
+ <div class="card">
+  <div class="modehead"><strong>Come vuoi usare AI HUB?</strong><span class="hint">Demo interattiva</span></div>
+  <div class="pills">
+   <button class="pill active" data-mode="single">Una AI</button>
+   <button class="pill" data-mode="all">Confronta tutte e tre</button>
+  </div>
+  <div class="providers" id="providers">
+   <button class="provider selected" data-provider="ChatGPT"><span class="dot openai"></span><b>ChatGPT</b><small>OpenAI</small></button>
+   <button class="provider" data-provider="Claude"><span class="dot claude"></span><b>Claude</b><small>Anthropic</small></button>
+   <button class="provider" data-provider="Gemini"><span class="dot gemini"></span><b>Gemini</b><small>Google</small></button>
+  </div>
+  <hr>
+  <label class="hint" for="question">LA TUA DOMANDA</label>
+  <textarea id="question" placeholder="Scrivi una domanda, un'idea o un problema..."></textarea>
+  <div class="row" style="margin-top:12px">
+   <span class="hint" id="selectionHint">1 modello selezionato</span>
+   <button class="primary" id="sendBtn">Invia domanda →</button>
+  </div>
+ </div>
+ <div id="results" class="result hidden">
+  <div class="row"><strong>Le risposte</strong><span class="tag">Contenuto simulato</span></div>
+  <div id="answerList"></div>
+  <div class="card">
+   <div class="row"><strong>Confronto e sintesi</strong><span class="tag">AI Council demo</span></div>
+   <p class="hint">La sintesi mette in evidenza accordi e differenze. Non stabilisce automaticamente chi ha ragione.</p>
+   <button class="secondary" id="summaryBtn">Crea sintesi dimostrativa</button>
+   <div id="summary" class="hidden" style="margin-top:12px"></div>
+  </div>
+ </div>
+ <div class="notice">Questa è una demo: le risposte sono esempi generati localmente, non provengono dai servizi ufficiali e nessun dato viene inviato a OpenAI, Anthropic o Google.</div>
+</section>
+<section id="history" class="section">
+ <div class="eyebrow">Le tue attività</div><h1>Cronologia</h1>
+ <div class="card"><strong>Nessuna conversazione salvata</strong><p class="hint">Nella demo le domande restano solo in questa sessione.</p></div>
+</section>
+<section id="settings" class="section">
+ <div class="eyebrow">Preferenze</div><h1>Impostazioni</h1>
+ <div class="card">
+  <strong>Aspetto</strong><p class="hint">Scegli una direzione visiva. Puoi cambiare tema in ogni momento.</p>
+  <div class="stylegrid">
+   <button class="styleoption" data-style-choice="studio"><b>01 · Studio</b><div class="hint">Caldo, ordinato, professionale</div><div class="swatches"><i style="background:#f5f5f2"></i><i style="background:#527c70"></i><i style="background:#202321"></i></div></button>
+   <button class="styleoption active" data-style-choice="blend"><b>02 · Blend</b><div class="hint">Tre identità, un linguaggio coerente</div><div class="swatches"><i style="background:#4285f4"></i><i style="background:#b5a0e5"></i><i style="background:#d4a47b"></i></div></button>
+   <button class="styleoption" data-style-choice="editorial"><b>03 · Editorial</b><div class="hint">Carattere, contrasto, personalità</div><div class="swatches"><i style="background:#f3e5dc"></i><i style="background:#a65e42"></i><i style="background:#25211f"></i></div></button>
+  </div>
+ </div>
+ <div class="card">
+  <strong>Account e collegamenti AI</strong>
+  <p class="hint">Nella versione reale, collegheremo i modelli tramite API ufficiali. Gli abbonamenti ChatGPT, Claude e Gemini non vengono automaticamente trasferiti dentro AI HUB.</p>
+  <div class="notice">Le chiavi API non vanno inserite in questa demo. In produzione saranno gestite tramite un backend protetto oppure tramite un flusso sicuro di credenziali.</div>
+ </div>
+ <div class="card">
+  <strong>Privacy e sicurezza</strong>
+  <p class="hint">Demo offline: nessun account, nessuna chiave, nessuna richiesta di rete e nessuna conservazione lato server.</p>
+  <p class="hint">Questa demo non è una certificazione di conformità GDPR o AI Act. Prima del lancio reale serviranno valutazione legale, informativa privacy, basi giuridiche, gestione dei diritti, sicurezza, fornitori e trasferimenti internazionali.</p>
+ </div>
+</section>
+</main>
+<nav><div class="navinner">
+ <button class="navitem active" data-page="home"><b>⌂</b>Home</button>
+ <button class="navitem" data-page="history"><b>◷</b>Cronologia</button>
+ <button class="navitem" data-page="settings"><b>⚙</b>Impostazioni</button>
+</div></nav>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let mode='single', selected='ChatGPT';
+function updateHint(){
+ const n=mode==='all'?3:1;
+ $('#selectionHint').textContent=mode==='all'?'3 modelli selezionati':selected+' selezionato';
+ $('#providers').classList.toggle('dim',mode==='all');
+ $$('.provider').forEach(b=>b.classList.toggle('selected',mode==='all'||b.dataset.provider===selected));
+}
+$$('[data-mode]').forEach(b=>b.onclick=()=>{
+ mode=b.dataset.mode;$$('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));
+ updateHint();
+});
+$$('.provider').forEach(b=>b.onclick=()=>{
+ if(mode==='all'){mode='single';$$('[data-mode]').forEach(x=>x.classList.toggle('active',x.dataset.mode==='single'))}
+ selected=b.dataset.provider;updateHint();
+});
+updateHint();
+const samples={
+ ChatGPT:'Una possibile strada è partire da un obiettivo misurabile, scomporlo in attività e valutare costi, benefici e rischi. Prima di scegliere, raccoglierei qualche dato e confronterei almeno due alternative.',
+ Claude:'Prima chiarirei il contesto e le ipotesi. La soluzione potrebbe essere valida, ma attenzione a non confondere una risposta plausibile con una conclusione verificata. Individuerei anche cosa potrebbe smentire questa idea.',
+ Gemini:'Valuterei la questione da più prospettive: fattibilità, tempi, risorse e impatto. Una piccola sperimentazione può aiutare a capire cosa funziona prima di investire troppo.'
+};
+$('#sendBtn').onclick=()=>{
+ const q=$('#question').value.trim();if(!q){$('#question').focus();return}
+ const names=mode==='all'?['ChatGPT','Claude','Gemini']:[selected];
+ $('#answerList').innerHTML=names.map(n=>`<div class="answer"><div class="row"><h3>${n}</h3><span class="tag">Risposta simulata</span></div><p>${samples[n]}</p></div>`).join('');
+ $('#results').classList.remove('hidden');$('#summary').classList.add('hidden');
+ $('#results').scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('#summaryBtn').onclick=()=>{
+ $('#summary').innerHTML='<div class="answer"><h3>Punti in comune</h3><p>Le risposte suggeriscono di chiarire l’obiettivo, valutare le risorse e procedere con una verifica concreta.</p></div><div class="answer"><h3>Differenze</h3><p>Una risposta privilegia il piano operativo, una le ipotesi e i rischi, una la valutazione multidimensionale.</p></div><div class="answer"><h3>Cosa verificare</h3><p>Contesto, dati aggiornati, costi e possibili controesempi. Questa sintesi è dimostrativa e non deriva da un confronto reale tra modelli.</p></div>';
+ $('#summary').classList.remove('hidden');
+};
+$('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');$('#themeBtn').textContent=document.body.classList.contains('dark')?'☀':'☾'};
+function page(p){$$('.section').forEach(s=>s.classList.toggle('active',s.id===p));$$('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===p));}
+$$('.navitem').forEach(b=>b.onclick=()=>page(b.dataset.page));
+$('#settingsBtn').onclick=()=>page('settings');
+$$('[data-style-choice]').forEach(b=>b.onclick=()=>{
+ document.body.dataset.style=b.dataset.styleChoice;
+ $$('[data-style-choice]').forEach(x=>x.classList.toggle('active',x===b));
+});
+</script>
+</body></html>

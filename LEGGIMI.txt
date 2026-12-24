@@ -1,0 +1,17 @@
+AI HUB — Demo offline
+
+COME PROVARLA
+1. Apri index.html con un browser moderno (Safari, Chrome, Edge).
+2. Prova la selezione di un modello o "Confronta tutte e tre".
+3. Scrivi una domanda e premi "Invia domanda".
+4. Prova la sintesi dimostrativa.
+5. In Impostazioni cambia stile e tema chiaro/scuro.
+
+IMPORTANTE
+- Le risposte sono simulate: non sono generate da ChatGPT, Claude o Gemini.
+- Non vengono effettuate chiamate di rete.
+- Non inserire chiavi API o dati personali reali.
+- La demo non è un prodotto pronto per la pubblicazione e non costituisce certificazione GDPR/AI Act.
+- Per una versione reale serviranno backend sicuro, autenticazione, gestione segreti, protezione da abuso, logging minimizzato, policy di conservazione, contratti con i fornitori, informative e valutazioni legali.
+
+Su iPhone: il file HTML può essere aperto dall'app File/Safari, ma per installarlo come icona PWA stabile serve pubblicarlo su un dominio HTTPS. Il pacchetto contiene il prototipo da testare, non una app App Store/Play Store.
