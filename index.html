@@ -70,6 +70,15 @@ select{background:var(--panel);color:var(--text);border:1px solid var(--line);pa
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 @media(min-width:620px){.stylegrid{grid-template-columns:repeat(3,1fr)}}
 </style>
+
+<meta name="description" content="AI HUB: confronta prospettive dell'intelligenza artificiale in modo consapevole.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AI HUB">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon.svg">
+
 </head>
 <body data-style="blend">
 <header><div class="top">
@@ -186,4 +195,14 @@ $$('[data-style-choice]').forEach(b=>b.onclick=()=>{
  $$('[data-style-choice]').forEach(x=>x.classList.toggle('active',x===b));
 });
 </script>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .catch(error => console.warn('AI HUB: registrazione offline non disponibile', error));
+  });
+}
+</script>
+
 </body></html>
