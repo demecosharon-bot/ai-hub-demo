@@ -109,6 +109,32 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
    <button class="primary" id="sendBtn">Invia domanda →</button>
   </div>
  </div>
+ <div class="card" id="manualCompare">
+  <div class="row"><strong>Confronto manuale gratuito</strong><span class="tag">Senza API</span></div>
+  <p class="hint">Usa la stessa domanda nei tre servizi ufficiali. Poi torna qui e incolla le risposte: AI HUB le raccoglie in un'unica schermata. Non servono chiavi API.</p>
+  <div class="row" style="flex-wrap:wrap;margin:12px 0">
+   <button class="secondary" id="copyPromptAll">Copia la domanda</button>
+   <span class="hint" id="copyStatus" aria-live="polite">La domanda viene copiata identica per tutti.</span>
+  </div>
+  <div class="providers">
+   <a class="provider" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"><span class="dot openai"></span><b>Apri ChatGPT ↗</b><small>Servizio ufficiale</small></a>
+   <a class="provider" href="https://claude.ai/" target="_blank" rel="noopener noreferrer"><span class="dot claude"></span><b>Apri Claude ↗</b><small>Servizio ufficiale</small></a>
+   <a class="provider" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer"><span class="dot gemini"></span><b>Apri Gemini ↗</b><small>Servizio ufficiale</small></a>
+  </div>
+  <hr>
+  <label class="hint" for="manualChatGPT">RISPOSTA CHATGPT</label>
+  <textarea id="manualChatGPT" placeholder="Incolla qui la risposta di ChatGPT..."></textarea>
+  <label class="hint" for="manualClaude">RISPOSTA CLAUDE</label>
+  <textarea id="manualClaude" placeholder="Incolla qui la risposta di Claude..."></textarea>
+  <label class="hint" for="manualGemini">RISPOSTA GEMINI</label>
+  <textarea id="manualGemini" placeholder="Incolla qui la risposta di Gemini..."></textarea>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap">
+   <span class="hint" id="manualCount">0 risposte inserite · ne servono almeno 2</span>
+   <button class="primary" id="compareManualBtn">Confronta le risposte →</button>
+  </div>
+  <div id="manualReport" class="hidden" style="margin-top:16px" aria-live="polite"></div>
+  <p class="hint" style="margin-bottom:0">Nota: il confronto mostra le risposte e alcune misure oggettive (lunghezza e paragrafi). Non dichiara quale AI sia migliore e non inventa una sintesi semantica.</p>
+ </div>
  <div id="results" class="result hidden">
   <div class="row"><strong>Le risposte</strong><span class="tag">Contenuto simulato</span></div>
   <div id="answerList"></div>
@@ -194,6 +220,49 @@ $$('[data-style-choice]').forEach(b=>b.onclick=()=>{
  document.body.dataset.style=b.dataset.styleChoice;
  $$('[data-style-choice]').forEach(x=>x.classList.toggle('active',x===b));
 });
+
+const manualFields=[
+ ['ChatGPT',$('#manualChatGPT')],
+ ['Claude',$('#manualClaude')],
+ ['Gemini',$('#manualGemini')]
+];
+function currentPrompt(){return $('#question').value.trim()}
+async function copyPrompt(){
+ const prompt=currentPrompt();
+ if(!prompt){$('#question').focus();$('#copyStatus').textContent='Scrivi prima la domanda.';return}
+ try{
+  if(navigator.clipboard && window.isSecureContext){await navigator.clipboard.writeText(prompt)}
+  else{
+   const temp=document.createElement('textarea');temp.value=prompt;temp.style.position='fixed';temp.style.opacity='0';document.body.appendChild(temp);temp.select();
+   const ok=document.execCommand('copy');temp.remove();if(!ok)throw new Error('Copia non disponibile');
+  }
+  $('#copyStatus').textContent='Domanda copiata: usa esattamente lo stesso testo nei tre servizi.';
+ }catch(error){$('#copyStatus').textContent='Copia automatica non disponibile: seleziona e copia il testo della domanda.'}
+}
+$('#copyPromptAll').onclick=copyPrompt;
+function updateManualCount(){
+ const count=manualFields.filter(([,el])=>el.value.trim()).length;
+ $('#manualCount').textContent=count+' risposte inserite · '+(count>=2?'pronte per il confronto':'ne servono almeno 2');
+}
+manualFields.forEach(([,el])=>el.addEventListener('input',updateManualCount));
+function escapeManual(value){
+ return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+}
+function wordCount(value){return (value.trim().match(/\S+/g)||[]).length}
+function paragraphCount(value){return value.trim()?value.trim().split(/\n\s*\n/).filter(Boolean).length:0}
+$('#compareManualBtn').onclick=()=>{
+ const filled=manualFields.filter(([,el])=>el.value.trim());
+ if(filled.length<2){$('#manualCount').textContent='Inserisci almeno due risposte per confrontarle.';return}
+ const cards=filled.map(([name,el])=>{
+  const answer=el.value.trim();
+  return '<div class="answer"><div class="row"><h3>'+name+'</h3><span class="tag">'+wordCount(answer)+' parole · '+paragraphCount(answer)+' paragrafi</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;color:var(--text)">'+escapeManual(answer)+'</p></div>';
+ }).join('');
+ const rubric='<div class="card"><strong>Scheda per valutare le risposte</strong><p class="hint">Leggi le risposte e assegna tu un giudizio, usando gli stessi criteri per ciascun modello.</p><ol><li><b>Correttezza:</b> le affermazioni sono verificabili e supportate?</li><li><b>Completezza:</b> risponde a tutte le parti della domanda?</li><li><b>Chiarezza:</b> è comprensibile e ben organizzata?</li><li><b>Utilità:</b> propone passaggi concreti e pertinenti?</li><li><b>Prudenza:</b> segnala limiti, ipotesi o incertezze?</li></ol><p class="hint">La lunghezza non equivale alla qualità. Verifica sempre i fatti importanti con fonti affidabili.</p></div>';
+ $('#manualReport').innerHTML='<div class="row"><strong>Risposte raccolte</strong><span class="tag">'+filled.length+' di 3 modelli</span></div>'+cards+rubric;
+ $('#manualReport').classList.remove('hidden');
+ $('#manualReport').scrollIntoView({behavior:'smooth',block:'start'});
+};
+updateManualCount();
 </script>
 
 <script>
